@@ -162,9 +162,15 @@ async function loadFeedback(env) {
   return (await env.FEEDBACK.get(FEEDBACK_KEY, "json")) || [];
 }
 
+// Project ids come from js/portfolio-data.js ("proj-nexiforma"); the Worker only checks the shape.
+function projectId(value) {
+  const id = clean(value, 60);
+  return /^proj-[a-z0-9-]+$/.test(id) ? id : "";
+}
+
 function publicFeedback(item) {
   const { id, name, role, company, rating, text, lang, createdAt } = item;
-  return { id, name, role, company, rating, text, lang, date: createdAt.slice(0, 10) };
+  return { id, name, role, company, rating, text, lang, projectId: item.projectId || "", date: createdAt.slice(0, 10) };
 }
 
 async function handleFeedback(request, env, ctx) {
@@ -192,6 +198,7 @@ async function handleFeedback(request, env, ctx) {
     rating,
     text: clean(data.text, 1200),
     lang: data.lang === "en" ? "en" : "pt",
+    projectId: projectId(data.projectId),
     consent: data.consent === true,
     status: "pending",
     createdAt: new Date().toISOString()
@@ -211,7 +218,7 @@ async function handleFeedback(request, env, ctx) {
     ...(item.email ? { reply_to: item.email } : {}),
     subject: `Novo feedback (${"★".repeat(rating)}) · ${item.name}`,
     html: feedbackOwnerHtml(item),
-    text: `${item.name}${item.company ? ` · ${item.company}` : ""}\n${"★".repeat(rating)}\n\n${item.text}\n\nAprovar: ${SITE}/feedback-admin.html`
+    text: `${item.name}${item.company ? ` · ${item.company}` : ""}\n${"★".repeat(rating)}\n\n${item.text}${item.projectId ? `\n\nProjeto: ${item.projectId}` : ""}\n\nAprovar: ${SITE}/feedback-admin.html`
   }));
 
   return json({ success: true });
@@ -239,6 +246,7 @@ async function handleFeedbackAdmin(request, env) {
   if (index < 0) return json({ success: false, message: "not-found" }, 404);
 
   if (data.action === "delete") items.splice(index, 1);
+  else if (data.action === "project") items[index].projectId = projectId(data.projectId);
   else if (FEEDBACK_STATUSES.includes(data.status)) items[index].status = data.status;
   else return json({ success: false, message: "invalid-fields" }, 422);
 
@@ -259,7 +267,7 @@ function feedbackOwnerHtml(item) {
 <tr><td style="padding:24px 24px 4px;font:600 20px/1.3 Arial,sans-serif;color:#16181d">Novo feedback de cliente</td></tr>
 <tr><td style="padding:0 24px 12px;font:20px/1.2 Arial,sans-serif;color:#0b7a5c">${"★".repeat(item.rating)}<span style="color:#d6d6d0">${"★".repeat(5 - item.rating)}</span></td></tr>
 <tr><td style="padding:0 24px 16px;font:15px/1.6 Arial,sans-serif;color:#3a3d45">${asHtml(item.text)}</td></tr>
-<tr><td style="padding:0 24px 20px;font:14px/1.5 Arial,sans-serif;color:#16181d"><strong>${escapeHtml(item.name)}</strong>${[item.role, item.company].filter(Boolean).map((v) => ` · ${escapeHtml(v)}`).join("")}${item.email ? `<br><a href="mailto:${escapeHtml(item.email)}" style="color:#0b7a5c">${escapeHtml(item.email)}</a>` : ""}</td></tr>
+<tr><td style="padding:0 24px 20px;font:14px/1.5 Arial,sans-serif;color:#16181d"><strong>${escapeHtml(item.name)}</strong>${[item.role, item.company].filter(Boolean).map((v) => ` · ${escapeHtml(v)}`).join("")}${item.email ? `<br><a href="mailto:${escapeHtml(item.email)}" style="color:#0b7a5c">${escapeHtml(item.email)}</a>` : ""}${item.projectId ? `<br><span style="color:#5a5d66">Projeto: ${escapeHtml(item.projectId)}</span>` : ""}</td></tr>
 <tr><td style="padding:0 24px 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#0b7a5c" style="background-color:#0b7a5c;border-radius:8px"><a href="${SITE}/feedback-admin.html" style="display:inline-block;padding:12px 18px;font:600 15px/1 Arial,sans-serif;color:#ffffff;text-decoration:none">Rever e aprovar</a></td></tr></table></td></tr>
 </table></body></html>`;
 }

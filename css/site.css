@@ -2360,3 +2360,64 @@ a.project-card:hover .project-card__shot img,
   border-color: #b42318;
   color: #b42318;
 }
+
+/* ---------- Testimonials tied to projects ---------- */
+
+.feedback-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 20px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--green-deep);
+  font-size: 0.9375rem;
+}
+.quote__project {
+  align-self: flex-start;
+  color: var(--green-deep);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+.quote__project:hover {
+  color: var(--green);
+}
+.project-card__quote {
+  margin: 4px 0 2px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--green);
+  border-radius: 0 10px 10px 0;
+  background: var(--paper);
+}
+.project-card__stars {
+  color: var(--green);
+  font-size: 0.875rem;
+  letter-spacing: 2px;
+}
+.project-card__quote blockquote {
+  margin: 6px 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.project-card__quote figcaption {
+  color: var(--grey);
+  font-size: 0.8125rem;
+}
+.fb-item__project {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--grey);
+  font-size: 0.875rem;
+}
+.fb-item__project select {
+  font: 400 0.9375rem/1.3 var(--sans);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+}

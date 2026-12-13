@@ -311,24 +311,30 @@
     });
   }
 
+  // Approved testimonials, fetched once per page and shared by the carousel and the project cards.
+  let feedbackRequest = null;
+  const loadFeedback = () => feedbackRequest || (feedbackRequest = fetch("/api/feedback", { headers: { Accept: "application/json" } })
+    .then((r) => r.json())
+    .then((d) => d.items || [])
+    .catch(() => []));
+  const escapeText = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const projectTitle = (id) => {
+    const proj = id && window.PortfolioData ? window.PortfolioData.getProjects().find((p) => p.id === id) : null;
+    return proj ? proj.title : "";
+  };
+
   // Client testimonials: approved entries from the Worker, in a scroll-snap carousel.
   // The section stays hidden until there is at least one to show.
   async function bindTestimonials() {
     const section = document.querySelector("[data-testimonials]");
     if (!section) return;
-    let items = [];
-    try {
-      const response = await fetch("/api/feedback", { headers: { Accept: "application/json" } });
-      items = (await response.json()).items || [];
-    } catch {
-      return;
-    }
+    const items = await loadFeedback();
     if (!items.length) return;
 
     const track = section.querySelector(".testimonials__track");
     const nav = section.querySelector(".testimonials__nav");
     const [prev, next] = section.querySelectorAll(".testimonials__btn");
-    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const esc = escapeText;
     const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
     const initials = (name) => (name.match(/(?<!\p{L})\p{L}/gu) || []).slice(0, 2).join("").toUpperCase();
     const of = lang === "pt" ? "de" : "of";
@@ -338,6 +344,7 @@
       <li class="quote" aria-roledescription="${lang === "pt" ? "testemunho" : "testimonial"}" aria-label="${i + 1} ${of} ${items.length}">
         <span class="quote__stars" role="img" aria-label="${item.rating} ${of} 5">${Array.from({ length: 5 }, (_, n) => n < item.rating ? star : star.replace("<svg", '<svg class="is-off"')).join("")}</span>
         <blockquote class="quote__text"${item.lang ? ` lang="${item.lang === "pt" ? "pt-PT" : "en"}"` : ""}>${esc(item.text).replace(/\n/g, "<br>")}</blockquote>
+        ${projectTitle(item.projectId) ? `<a class="quote__project mono" href="projects.html#${esc(item.projectId)}">${lang === "pt" ? "Projeto" : "Project"}: ${esc(projectTitle(item.projectId))}</a>` : ""}
         <div class="quote__who">
           <span class="quote__avatar" aria-hidden="true">${esc(initials(item.name))}</span>
           <span><span class="quote__name">${esc(item.name)}</span>${item.role || item.company ? `<span class="quote__role">${esc([item.role, item.company].filter(Boolean).join(" · "))}</span>` : ""}</span>
@@ -376,6 +383,38 @@
     }, 7000);
   }
 
+  // Each project card shows its most recent approved testimonial, if it has one.
+  async function bindProjectQuotes() {
+    if (!document.querySelector(".project-grid")) return;
+    const items = await loadFeedback();
+    const latest = {};
+    items.forEach((item) => { if (item.projectId && !latest[item.projectId]) latest[item.projectId] = item; });
+    const apply = () => {
+      document.querySelectorAll(".project-card[data-id]").forEach((card) => {
+        const id = card.getAttribute("data-id");
+        if (!card.id) card.id = id;
+        const item = latest[id];
+        const body = card.querySelector(".project-card__body");
+        if (!item || !body || body.querySelector(".project-card__quote")) return;
+        const figure = document.createElement("figure");
+        figure.className = "project-card__quote";
+        figure.innerHTML = `<span class="project-card__stars" role="img" aria-label="${item.rating} ${lang === "pt" ? "de" : "of"} 5">${"★".repeat(item.rating)}</span>
+          <blockquote${item.lang ? ` lang="${item.lang === "pt" ? "pt-PT" : "en"}"` : ""}>${escapeText(item.text.length > 220 ? item.text.slice(0, 217).trimEnd() + "…" : item.text)}</blockquote>
+          <figcaption>${escapeText([item.name, item.role, item.company].filter(Boolean).join(" · "))}</figcaption>`;
+        const tags = body.querySelector(".tag-row");
+        body.insertBefore(figure, tags || null);
+      });
+      // A link such as projects.html#proj-ipom only finds its card after the cards are rendered.
+      const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      if (target && !bindProjectQuotes.scrolled) {
+        bindProjectQuotes.scrolled = true;
+        target.scrollIntoView({ block: "start", behavior: "auto" });
+      }
+    };
+    apply();
+    window.addEventListener("portfolio:rendered", apply);
+  }
+
   function setYear() {
     document.querySelectorAll("[data-year]").forEach((el) => {
       el.textContent = String(new Date().getFullYear());
@@ -392,6 +431,7 @@
     bindFloat();
     bindGallery();
     bindTestimonials();
+    bindProjectQuotes();
     setYear();
   });
 
