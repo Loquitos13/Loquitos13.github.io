@@ -32,6 +32,19 @@
     if (value && form.elements[field]) form.elements[field].value = value.slice(0, 80);
   });
 
+  // ?projeto=proj-ipom ties the testimonial to a published project, shown to the client by name.
+  const projectParam = params.get("projeto") || params.get("project") || "";
+  const project = window.PortfolioData
+    ? window.PortfolioData.getProjects().find((p) => p.id === projectParam)
+    : null;
+  if (project) {
+    const note = document.createElement("p");
+    note.className = "feedback-project";
+    note.innerHTML = `${lang === "pt" ? "Sobre o projeto" : "About the project"} <strong></strong>`;
+    note.querySelector("strong").textContent = project.title;
+    form.parentElement.insertBefore(note, form);
+  }
+
   const setStatus = (message, kind) => {
     status.textContent = message;
     status.className = "form-status" + (kind ? " is-" + kind : "");
@@ -49,6 +62,7 @@
       rating,
       text: f.text.value.trim(),
       consent: f.consent.checked,
+      projectId: project ? project.id : "",
       lang,
       _gotcha: f._gotcha.value
     };
