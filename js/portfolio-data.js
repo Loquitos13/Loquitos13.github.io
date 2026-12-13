@@ -7,7 +7,7 @@
   const STORAGE_KEYS = {
     EXPERIENCES: "portfolio.experiences.v2",
     EDUCATION: "portfolio.education.v2",
-    PROJECTS: "portfolio.projects.v4",
+    PROJECTS: "portfolio.projects.v5",
     LANDING: "portfolio.landing.v2"
   };
 
@@ -477,6 +477,30 @@
       description: {
         pt: "Site bilingue para uma empresa de reparação de pás de turbinas eólicas. Conta o trabalho num scroll narrativo animado e inclui um simulador de WhatsApp que guia o pedido de proposta antes de abrir a conversa.",
         en: "Bilingual website for a wind-turbine blade repair company. It tells the job through an animated scroll story and includes a WhatsApp simulator that guides the quote request before opening the chat."
+      }
+    },
+    {
+      id: "proj-ipom",
+      title: "IPOM",
+      link: "https://ipom.pt",
+      image: "assets/work/ipom-1.webp",
+      gallery: [
+        { src: "assets/work/ipom-1.webp", caption: { pt: "Hero com o mapa de Portugal em pontos", en: "Hero with a dot-matrix map of Portugal" } },
+        { src: "assets/work/ipom-2.webp", caption: { pt: "Estudos de mercado e sondagens, com gráfico do PIB", en: "Market research and polls, with a GDP chart" } },
+        { src: "assets/work/ipom-3.webp", caption: { pt: "Cinco tipos de estudo, cada um com o seu método", en: "Five kinds of study, each with its method" } },
+        { src: "assets/work/ipom-4.webp", caption: { pt: "Indicadores de Portugal: escolha a série e a forma", en: "Portugal indicators: pick the series and chart type" } },
+        { src: "assets/work/ipom-5.webp", caption: { pt: "O mesmo gráfico em barras, com o turismo", en: "The same chart as bars, showing tourism" } },
+        { src: "assets/work/ipom-6.webp", caption: { pt: "Como corre um estudo, em três passos ilustrados", en: "How a study runs, in three illustrated steps" } },
+        { src: "assets/work/ipom-7.webp", caption: { pt: "Calculadora da margem de erro consoante a amostra", en: "Margin-of-error calculator by sample size" } },
+        { src: "assets/work/ipom-8.webp", caption: { pt: "A equipa e os contactos", en: "The team and contact details" } },
+        { src: "assets/work/ipom-9.webp", caption: { pt: "Pedido de proposta com os próximos passos", en: "Proposal request with the next steps" } },
+        { src: "assets/work/ipom-10.webp", caption: { pt: "Chamada final e rodapé", en: "Closing call to action and footer" } },
+        { src: "assets/work/ipom-11.webp", caption: { pt: "No telemóvel: início, indicadores e calculadora", en: "On mobile: home, indicators and calculator" } }
+      ],
+      tags: ["Site institucional", "Gráficos interativos", "Formulário"],
+      description: {
+        pt: "Site de uma empresa de estudos de mercado e sondagens. Mostra indicadores de Portugal num gráfico que o visitante controla, tem uma calculadora da margem de erro e termina num pedido de proposta guiado.",
+        en: "Website for a market research and polling company. It shows Portugal's indicators in a chart the visitor controls, has a margin-of-error calculator and ends in a guided proposal request."
       }
     },
     {
