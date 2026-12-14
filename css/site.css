@@ -2421,3 +2421,8 @@ a.project-card:hover .project-card__shot img,
   background: var(--white);
   color: var(--ink);
 }
+
+/* Testimonials sit right after the hero, so the client logos follow closely below them. */
+.testimonials--lead {
+  padding-bottom: clamp(32px, 5vw, 56px);
+}
